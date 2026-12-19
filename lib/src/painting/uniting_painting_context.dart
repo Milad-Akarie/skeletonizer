@@ -287,4 +287,14 @@ class UnitingPaintingContext extends PaintingContext {
   void paintChild(RenderObject child, ui.Offset offset) {
     child.paint(this, offset);
   }
+
+  // This context only measures what its children paint, so it never records
+  // a picture. The base implementations of the raster cache hints would start
+  // a recording, adding a picture layer to the shared container layer that is
+  // never finished.
+  @override
+  void setIsComplexHint() {}
+
+  @override
+  void setWillChangeHint() {}
 }
