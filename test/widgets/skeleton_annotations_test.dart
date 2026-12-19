@@ -185,6 +185,44 @@ void main() {
         expect(boxDecoration.borderRadius, BorderRadius.circular(16));
       }
     });
+
+    testWidgets('paints a child with a box shadow', (tester) async {
+      // BoxDecoration with a boxShadow calls setIsComplexHint while painting.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Skeletonizer.zone(
+            child: Skeleton.unite(
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [BoxShadow(blurRadius: 4)],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('paints a child that sets the will-change hint', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Skeletonizer.zone(
+            child: Skeleton.unite(
+              child: CustomPaint(
+                size: const Size(20, 20),
+                willChange: true,
+                painter: _RectPainter(),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('Skeleton.replace', () {
@@ -568,4 +606,14 @@ void main() {
       expect(find.text('Original'), findsNothing);
     });
   });
+}
+
+class _RectPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF000000));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
