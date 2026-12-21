@@ -353,7 +353,7 @@ void main() {
 
       canvas.drawImageRect(image, src, dst, Paint());
 
-      expect(canvas.unitedRect, src);
+      expect(canvas.unitedRect, dst);
     });
 
     test('drawRSuperellipse updates unitedRect', () {
