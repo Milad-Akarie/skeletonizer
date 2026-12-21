@@ -122,7 +122,7 @@ class UnitingCanvas implements Canvas {
     ui.Rect dst,
     ui.Paint paint,
   ) {
-    unitedRect = unitedRect.expandToInclude(src);
+    unitedRect = unitedRect.expandToInclude(dst);
   }
 
   @override
