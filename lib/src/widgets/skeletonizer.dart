@@ -226,8 +226,7 @@ class SkeletonizerState extends State<Skeletonizer> with TickerProviderStateMixi
     if (oldWidget.enabled != widget.enabled) {
       _enabled = widget.enabled;
       if (!_enabled) {
-        _animationController?.reset();
-        _animationController?.stop(canceled: true);
+        _stopAnimation();
       } else {
         _startAnimationIfNeeded();
       }

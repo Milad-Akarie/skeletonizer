@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -63,6 +64,42 @@ void main() {
 
       await tester.pump();
       // No animation frame should be scheduled ideally?
+    });
+
+    testWidgets('disposes animation controllers after repeated enable and disable cycles', (tester) async {
+      final controllers = <AnimationController>{};
+      void trackControllers(ObjectEvent event) {
+        final object = event.object;
+        if (object is! AnimationController) return;
+        if (event is ObjectCreated) {
+          controllers.add(object);
+        } else if (event is ObjectDisposed) {
+          controllers.remove(object);
+        }
+      }
+
+      FlutterMemoryAllocations.instance.addListener(trackControllers);
+      addTearDown(() => FlutterMemoryAllocations.instance.removeListener(trackControllers));
+
+      Future<void> pumpSkeleton(bool enabled) => tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Skeletonizer(enabled: enabled, child: const Text('Content')),
+          ),
+        ),
+      );
+
+      await pumpSkeleton(true);
+      for (var i = 0; i < 3; i++) {
+        await pumpSkeleton(false);
+        await pumpSkeleton(true);
+        expect(controllers, hasLength(1));
+        expect(controllers.single.isAnimating, isTrue);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(controllers, isEmpty);
     });
 
     testWidgets('updates animation when enabled changes', (tester) async {
